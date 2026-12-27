@@ -1,0 +1,36 @@
+// UOTX document contract — WEIF 10003-1(1.1) draft
+// FlatBuffers: Go host uses official runtime; Zig core hand-writes minimal reader (no official --zig).
+namespace UOTX;
+
+table Box {
+  id:uint;
+  x:int;          // 1/100 mm, fixed-point, no float in contract
+  y:int;
+  w:int;
+  h:int;
+  kind:ubyte;     // 0=text 1=image 2=vector 3=table-cell
+  text:string;
+  // Additive design-sample slots (2026-12-27): old readers ignore them.
+  style:ubyte;    // 0 body 1 title 2 kicker 3 heading 4 caption
+                  // 5 table-header 6 table-cell 7 quote 8 footer 9 bullet
+  font_size:ushort; // 0.1pt
+  ref:string;     // image part path, e.g. "media/hero.png"
+}
+
+table Page {
+  width:int;      // 1/100 mm (A4 = 21000 x 29700)
+  height:int;
+  boxes:[Box];
+}
+
+table Document {
+  magic:string;   // "UOTX"
+  version_major:ushort = 1;
+  version_minor:ushort = 1;
+  title:string;
+  pages:[Page];
+}
+
+root_type Document;
+file_identifier "UOTX";
+file_extension "uotx";
