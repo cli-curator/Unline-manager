@@ -1,0 +1,31 @@
+name: unpack-uotp-10-3
+on:
+  push:
+    branches: [uotp-office-10.3]
+    paths: [uotp-office-10.3-branch.zip]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: uotp-office-10.3
+      - name: Unpack snapshot to branch root
+        run: |
+          set -eux
+          rm -rf /tmp/unpack
+          mkdir -p /tmp/unpack
+          unzip -q uotp-office-10.3-branch.zip -d /tmp/unpack
+          cp -a /tmp/unpack/uotp-office-10.3-branch/. .
+          rm -f uotp-office-10.3-branch.zip
+          rm -f .github/workflows/unpack-uotp-10-3.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "UOTP Office 10.3 app source, build script and UOTX/WEIF format source snapshot"
+          git push origin HEAD:uotp-office-10.3
